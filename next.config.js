@@ -1,7 +1,9 @@
-// next.config.js
+const prismaConfig = require('./prisma/config');
+
 module.exports = {
-  // Configure Next.js
+  // other config...
   experimental: {
-    externalDir: true
-  }
-}
+    // other experimental config...
+    prisma: prismaConfig,
+  },
+};
