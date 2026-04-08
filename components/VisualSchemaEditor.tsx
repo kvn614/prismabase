@@ -1,36 +1,35 @@
-import React from 'react';
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
+import { Schema } from '@prisma/client';
 
-const VisualSchemaEditor = () => {
-    const [schema, setSchema] = useState({});
-    const [selectedModel, setSelectedModel] = useState(null);
+interface VisualSchemaEditorProps {
+  schema: Schema;
+}
 
-    useEffect(() => {
-        // fetch schema from prisma config
-        // for now, just use an empty object
-    }, []);
+const VisualSchemaEditor: React.FC<VisualSchemaEditorProps> = ({ schema }) => {
+  const [entities, setEntities] = useState<Schema['entities']>([]);
+  const [relations, setRelations] = useState<Schema['relations']>([]);
 
-    const handleModelSelect = (model) => {
-        setSelectedModel(model);
-    };
+  useEffect(() => {
+    setEntities(schema.entities);
+    setRelations(schema.relations);
+  }, [schema]);
 
-    const handleSchemaChange = (newSchema) => {
-        setSchema(newSchema);
-    };
+  const handleEntityClick = (entity: string) => {
+    console.log(`Entity ${entity} clicked`);
+  };
 
-    return (
-        <div>
-            <h1>Visual Schema Editor</h1>
-            <div>
-                <select>
-                    {/* render model options */}
-                </select>
-            </div>
-            <div>
-                {/* render schema editor */}
-            </div>
-        </div>
-    );
+  return (
+    <div className="visual-schema-editor">
+      <h1>Visual Schema Editor</h1>
+      <ul>
+        {entities.map((entity) => (
+          <li key={entity.name} onClick={() => handleEntityClick(entity.name)}>
+            {entity.name}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 };
 
 export default VisualSchemaEditor;
