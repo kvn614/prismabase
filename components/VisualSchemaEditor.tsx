@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSession } from '../hooks/useSession';
 import { Schema } from '@prisma/client';
 
 interface VisualSchemaEditorProps {
@@ -6,28 +7,38 @@ interface VisualSchemaEditorProps {
 }
 
 const VisualSchemaEditor: React.FC<VisualSchemaEditorProps> = ({ schema }) => {
-  const [entities, setEntities] = useState<Schema['entities']>([]);
-  const [relations, setRelations] = useState<Schema['relations']>([]);
+  const [error, setError] = useState(null);
+  const { user } = useSession();
 
   useEffect(() => {
-    setEntities(schema.entities);
-    setRelations(schema.relations);
+    if (!schema) {
+      setError('No schema provided');
+    }
   }, [schema]);
 
-  const handleEntityClick = (entity: string) => {
-    console.log(`Entity ${entity} clicked`);
+  const handleSave = async () => {
+    try {
+      // Save schema to database
+      await fetch('/api/schema', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(schema),
+      });
+    } catch (error) {
+      setError(error.message);
+    }
   };
 
+  if (error) {
+    return <div>Error: {error}</div>;
+  }
+
   return (
-    <div className="visual-schema-editor">
+    <div>
       <h1>Visual Schema Editor</h1>
-      <ul>
-        {entities.map((entity) => (
-          <li key={entity.name} onClick={() => handleEntityClick(entity.name)}>
-            {entity.name}
-          </li>
-        ))}
-      </ul>
+      <button onClick={handleSave}>Save Schema</button>
     </div>
   );
 };
