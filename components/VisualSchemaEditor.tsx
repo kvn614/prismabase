@@ -1,46 +1,37 @@
 import React, { useState, useEffect } from 'react';
 import { useSession } from '../hooks/useSession';
-import { Schema } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
 
-interface VisualSchemaEditorProps {
-  schema: Schema;
-}
+const VisualSchemaEditor = () => {
+    const { user, loading } = useSession();
+    const [schema, setSchema] = useState([]);
+    const prisma = new PrismaClient();
 
-const VisualSchemaEditor: React.FC<VisualSchemaEditorProps> = ({ schema }) => {
-  const [error, setError] = useState(null);
-  const { user } = useSession();
+    useEffect(() => {
+        if (!loading) {
+            const fetchSchema = async () => {
+                try {
+                    const data = await prisma.$queryRaw`SELECT * FROM schema`;
+                    setSchema(data);
+                } catch (error) {
+                    console.error(error);
+                }
+            };
+            fetchSchema();
+        }
+    }, [loading]);
 
-  useEffect(() => {
-    if (!schema) {
-      setError('No schema provided');
+    if (loading || schema.length === 0) {
+        return <div>No schema found or loading...</div>;
     }
-  }, [schema]);
 
-  const handleSave = async () => {
-    try {
-      // Save schema to database
-      await fetch('/api/schema', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(schema),
-      });
-    } catch (error) {
-      setError(error.message);
-    }
-  };
-
-  if (error) {
-    return <div>Error: {error}</div>;
-  }
-
-  return (
-    <div>
-      <h1>Visual Schema Editor</h1>
-      <button onClick={handleSave}>Save Schema</button>
-    </div>
-  );
+    return (
+        <div>
+            {schema.map((item) => (
+                <div key={item.id}>{item.name}</div>
+            ))}
+        </div>
+    );
 };
 
 export default VisualSchemaEditor;
