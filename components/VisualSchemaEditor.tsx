@@ -1,37 +1,40 @@
 import React, { useState, useEffect } from 'react';
 import { useSession } from '../hooks/useSession';
-import { PrismaClient } from '@prisma/client';
+import { Schema } from '@prisma/client';
 
-const VisualSchemaEditor = () => {
-    const { user, loading } = useSession();
-    const [schema, setSchema] = useState([]);
-    const prisma = new PrismaClient();
+interface VisualSchemaEditorProps {
+  schema: Schema;
+}
 
-    useEffect(() => {
-        if (!loading) {
-            const fetchSchema = async () => {
-                try {
-                    const data = await prisma.$queryRaw`SELECT * FROM schema`;
-                    setSchema(data);
-                } catch (error) {
-                    console.error(error);
-                }
-            };
-            fetchSchema();
-        }
-    }, [loading]);
+const VisualSchemaEditor: React.FC<VisualSchemaEditorProps> = ({ schema }) => {
+  const [error, setError] = useState(null);
+  const { session } = useSession();
 
-    if (loading || schema.length === 0) {
-        return <div>No schema found or loading...</div>;
+  useEffect(() => {
+    if (!session) {
+      setError('Please log in to edit the schema');
     }
+  }, [session]);
 
-    return (
+  const handleEdit = async (schema: Schema) => {
+    try {
+      // Edit schema logic
+    } catch (error) {
+      setError(error.message);
+    }
+  };
+
+  return (
+    <div>
+      {error ? (
+        <p style={{ color: 'red' }}>{error}</p>
+      ) : (
         <div>
-            {schema.map((item) => (
-                <div key={item.id}>{item.name}</div>
-            ))}
+          {/* Visual schema editor content */}
         </div>
-    );
+      )}
+    </div>
+  );
 };
 
 export default VisualSchemaEditor;
