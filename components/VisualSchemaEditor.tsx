@@ -1,36 +1,27 @@
-import React, { useState, useEffect } from 'react';
-import { useSession } from '../hooks/useSession';
-import { Schema } from '@prisma/client';
+import type { FC } from 'react';
+import { useEffect, useState } from 'react';
 
 interface VisualSchemaEditorProps {
-  schema: Schema;
+  schema: any;
+  session: any;
 }
 
-const VisualSchemaEditor: React.FC<VisualSchemaEditorProps> = ({ schema }) => {
-  const [error, setError] = useState(null);
-  const { session } = useSession();
+const VisualSchemaEditor: FC<VisualSchemaEditorProps> = ({ schema, session }) => {
+  const [editing, setEditing] = useState(false);
 
   useEffect(() => {
-    if (!session) {
-      setError('Please log in to edit the schema');
-    }
-  }, [session]);
-
-  const handleEdit = async (schema: Schema) => {
-    try {
-      // Edit schema logic
-    } catch (error) {
-      setError(error.message);
-    }
-  };
+    // fetch schema from prisma when component mounts
+  }, []);
 
   return (
     <div>
-      {error ? (
-        <p style={{ color: 'red' }}>{error}</p>
+      {editing ? (
+        <div>
+          <!-- editing mode -->
+        </div>
       ) : (
         <div>
-          {/* Visual schema editor content */}
+          <!-- read only mode -->
         </div>
       )}
     </div>
